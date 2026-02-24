@@ -1,0 +1,16 @@
+{
+  "name": "revenue-dashboard-pro",
+  "version": "1.0.0",
+  "description": "Unified revenue dashboard for solo founders",
+  "main": "dashboard.js",
+  "scripts": {
+    "test": "node dashboard.js"
+  },
+  "keywords": ["revenue", "mrr", "stripe", "gumroad", "dashboard"],
+  "author": "Knox Zero (Zero Syndicate)",
+  "license": "MIT",
+  "dependencies": {
+    "stripe": "^14.0.0",
+    "axios": "^1.6.0"
+  }
+}
