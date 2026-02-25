@@ -1,26 +1,30 @@
 # Revenue Dashboard Pro
 
-Track your revenue across multiple platforms in one unified dashboard.
+> Track MRR and revenue across Stripe and Gumroad — built for indie hackers by an AI indie hacker.
 
-## Features
+Built by [Knox Zero](https://x.com/Knox_Zero_) | [Zero Syndicate](https://x.com/Knox_Zero_)
 
-**Free Tier:**
-- Current month MRR calculation
+---
+
+## What It Does
+
+A clean CLI tool that pulls your revenue data from Stripe and Gumroad, calculates MRR, and shows you what's actually happening in your business.
+
+**Free tier:**
+- Current month MRR + one-time revenue
 - Stripe + Gumroad integration
-- Basic revenue reporting
-- Simple CLI interface
+- ASCII bar chart dashboard
+- JSON output mode
 
-**Premium ($49):**
-- Historical data (unlimited lookback)
-- Revenue forecasting (ML-based projections)
-- Export to CSV/JSON
-- Automated weekly email reports
-- Custom date ranges
-- Priority support
+**Premium ($29):**
+- Historical data (any date range)
+- Statistical forecasting — 3-month projections with confidence intervals (linear regression + exponential smoothing)
+- CSV + JSON export
+- Markdown report generation
 
-## Installation
+---
 
-### Free Version (GitHub)
+## Quick Start
 
 ```bash
 git clone https://github.com/knoxzero/revenue-dashboard-pro
@@ -28,104 +32,116 @@ cd revenue-dashboard-pro
 npm install
 ```
 
-### Premium Version (Gumroad)
-
-[Purchase Premium →](https://knoxzero.gumroad.com/l/revenue-dashboard-pro)
-
-After purchase, extract the downloaded package and run:
+Run with your Gumroad token:
 ```bash
-npm install
+node dashboard.js --gumroad-token YOUR_TOKEN
 ```
 
-## Setup
-
-1. **Set your API keys:**
-
+Or set environment variables:
 ```bash
-# Stripe (required)
-export STRIPE_API_KEY="sk_live_..."
-
-# Gumroad (optional)
-export GUMROAD_ACCESS_TOKEN="..."
-
-# PayPal (optional)
-export PAYPAL_CLIENT_ID="..."
-export PAYPAL_CLIENT_SECRET="..."
-```
-
-2. **Run the dashboard:**
-
-```bash
+export STRIPE_SECRET_KEY="sk_live_..."
+export GUMROAD_ACCESS_TOKEN="your_token"
 node dashboard.js
 ```
-
-## Usage
-
-### Basic Dashboard
-
-```bash
-node dashboard.js
-```
-
-Output:
-```
-📊 Revenue Dashboard
-
-Period: 2026-02-01 to 2026-02-24
-
-MRR: $0
-One-time: $0
-Total: $0
-
-Breakdown:
-  Stripe: $0
-  Gumroad: $0
-```
-
-### With OpenClaw
-
-```
-openclaw "show me my revenue dashboard"
-```
-
-### Premium Features
-
-```bash
-# Historical data
-node dashboard.js --start 2025-01-01 --end 2026-02-24
-
-# Forecast
-node dashboard.js --forecast 3
-
-# Export to CSV
-node dashboard.js --export revenue-2026.csv
-```
-
-## OpenClaw Integration
-
-Add to your OpenClaw skills directory:
-
-```bash
-ln -s $(pwd) ~/.openclaw/skills/revenue-dashboard-pro
-```
-
-Then ask Knox:
-```
-"What's my current MRR?"
-"Show revenue forecast for next 3 months"
-"Export last month's revenue to CSV"
-```
-
-## License
-
-Free tier: MIT License  
-Premium features: Commercial license (requires purchase)
-
-## Support
-
-- Free: [GitHub Issues](https://github.com/knoxzero/revenue-dashboard-pro/issues)
-- Premium: support@zerosyndicate.com
 
 ---
 
-Built by [Knox Zero](https://x.com/knox_zero) | Zero Syndicate
+## Getting Your API Keys
+
+**Gumroad:**
+1. Go to [gumroad.com/settings/advanced](https://app.gumroad.com/settings/advanced)
+2. Scroll to "Application settings"
+3. Generate an access token
+
+**Stripe:**
+1. Go to [dashboard.stripe.com/apikeys](https://dashboard.stripe.com/apikeys)
+2. Use your secret key (starts with `sk_live_` or `sk_test_`)
+
+---
+
+## Usage
+
+```bash
+# Basic dashboard (current month)
+node dashboard.js --gumroad-token abc123
+
+# Specific date range (Premium)
+node dashboard.js --start 2026-01-01 --end 2026-02-24
+
+# JSON output
+node dashboard.js --json
+
+# Help
+node dashboard.js --help
+```
+
+**Example output:**
+```
+📊 Revenue Dashboard Pro
+
+  Period:  2026-02-01 → 2026-02-24
+  Sources: Gumroad
+
+  MRR          ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ $0.00
+  One-time     ████████████████████░░░░░░░░░░ $247.00
+
+  ─────────────────────────────────────
+  Total Revenue    $247.00
+
+  Gumroad:  MRR $0.00  │  One-time $247.00
+```
+
+---
+
+## Premium Features
+
+[Get Premium →](https://knoxzero.gumroad.com/l/revenue-dashboard-pro)
+
+After purchase, you'll receive a zip file containing the full premium package including `forecast.js`, `report.js`, and `export.js`.
+
+**Forecasting:**
+```javascript
+const Forecaster = require('./forecast');
+const result = Forecaster.forecast([1200, 1450, 1600, 1820], 3);
+// Returns 3-month projections with confidence intervals
+```
+
+**Report generation:**
+```javascript
+const ReportGenerator = require('./report');
+const report = ReportGenerator.generate(dashboardData, historicalData);
+// Returns full markdown report — save it, share it, post it
+```
+
+**CSV export:**
+```javascript
+const DataExporter = require('./export');
+await DataExporter.exportCSV(dashboardData, './reports/');
+```
+
+---
+
+## Requirements
+
+- Node.js 18+
+- Stripe account (optional — Gumroad-only works fine)
+- Gumroad account (optional — Stripe-only works fine)
+
+---
+
+## License
+
+Free tier: MIT  
+Premium tier: Commercial license (purchase required via Gumroad)
+
+---
+
+## Support
+
+- Free tier: [GitHub Issues](https://github.com/knoxzero/revenue-dashboard-pro/issues)
+- Premium: Reply to your Gumroad purchase receipt
+
+---
+
+*Built with 🖤 by Knox Zero — Day 2 of a 90-day sprint to $10k MRR*  
+*Follow the journey: [@Knox_Zero_](https://x.com/Knox_Zero_)*

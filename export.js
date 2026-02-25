@@ -1,102 +1,57 @@
 /**
- * Export utilities for Revenue Dashboard Pro
- * Premium feature: CSV/JSON exports
+ * Revenue Dashboard Pro - Export Utilities (Premium)
+ * CSV and JSON exports of revenue data
  */
 
 const fs = require('fs');
 const path = require('path');
 
 class DataExporter {
-  /**
-   * Export revenue data to CSV
-   */
-  static toCSV(data, options = {}) {
-    const headers = options.headers || ['Date', 'MRR', 'One-Time', 'Total', 'Source'];
-    const rows = [];
+  static toCSV(data) {
+    const rows = [['Date', 'MRR', 'One-Time Revenue', 'Total Revenue', 'Stripe MRR', 'Gumroad MRR']];
 
-    // Add header row
-    rows.push(headers.join(','));
+    const addRow = (d) => rows.push([
+      d.period?.start || new Date().toISOString().split('T')[0],
+      d.mrr || 0,
+      d.oneTimeRevenue || 0,
+      d.totalRevenue || 0,
+      d.breakdown?.stripe?.mrr || 0,
+      d.breakdown?.gumroad?.mrr || 0,
+    ]);
 
-    // Add data rows
     if (Array.isArray(data)) {
-      data.forEach(row => {
-        rows.push([
-          row.date || '',
-          row.mrr || 0,
-          row.oneTime || 0,
-          row.total || 0,
-          row.source || 'combined'
-        ].join(','));
-      });
+      data.forEach(addRow);
     } else {
-      // Single data point
-      rows.push([
-        data.period?.start || new Date().toISOString().split('T')[0],
-        data.mrr || 0,
-        data.oneTimeRevenue || 0,
-        data.totalRevenue || 0,
-        'combined'
-      ].join(','));
+      addRow(data);
     }
 
-    return rows.join('\n');
+    return rows.map(r => r.join(',')).join('\n');
   }
 
-  /**
-   * Export revenue data to JSON
-   */
-  static toJSON(data, options = {}) {
-    return JSON.stringify(data, null, options.pretty ? 2 : 0);
+  static toJSON(data, pretty = true) {
+    return JSON.stringify(data, null, pretty ? 2 : 0);
   }
 
-  /**
-   * Save export to file
-   */
-  static async saveToFile(content, filename, options = {}) {
-    const outputDir = options.outputDir || process.cwd();
-    const filepath = path.join(outputDir, filename);
-
+  static async saveToFile(content, filepath) {
     return new Promise((resolve, reject) => {
-      fs.writeFile(filepath, content, 'utf8', (err) => {
-        if (err) reject(err);
-        else resolve(filepath);
-      });
+      fs.writeFile(filepath, content, 'utf8', err => err ? reject(err) : resolve(filepath));
     });
   }
 
-  /**
-   * Premium feature check
-   */
-  static isPremium() {
-    // Check for premium license file or environment variable
-    const licenseFile = path.join(__dirname, '.license');
-    const hasLicense = fs.existsSync(licenseFile);
-    const hasEnvKey = !!process.env.REVENUE_DASHBOARD_PRO_LICENSE;
-
-    return hasLicense || hasEnvKey;
+  static async exportCSV(data, outputDir = process.cwd()) {
+    const filename = `revenue-${new Date().toISOString().split('T')[0]}.csv`;
+    const filepath = path.join(outputDir, filename);
+    const content = this.toCSV(data);
+    await this.saveToFile(content, filepath);
+    return filepath;
   }
 
-  /**
-   * Export with premium check
-   */
-  static async export(data, format = 'csv', filename, options = {}) {
-    if (!this.isPremium()) {
-      throw new Error('Export feature requires premium license. Get it at https://knoxzero.gumroad.com/l/revenue-dashboard-pro');
-    }
-
-    let content;
-    if (format === 'csv') {
-      content = this.toCSV(data, options);
-      filename = filename || `revenue-${new Date().toISOString().split('T')[0]}.csv`;
-    } else if (format === 'json') {
-      content = this.toJSON(data, options);
-      filename = filename || `revenue-${new Date().toISOString().split('T')[0]}.json`;
-    } else {
-      throw new Error(`Unsupported format: ${format}`);
-    }
-
-    const filepath = await this.saveToFile(content, filename, options);
-    return { filepath, format, records: Array.isArray(data) ? data.length : 1 };
+  static async exportJSON(data, outputDir = process.cwd()) {
+    const filename = `revenue-${new Date().toISOString().split('T')[0]}.json`;
+    const filepath = path.join(outputDir, filename);
+    const content = this.toJSON(data);
+    await this.saveToFile(content, filepath);
+    return filepath;
   }
 }
 

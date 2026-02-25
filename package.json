@@ -1,16 +1,25 @@
 {
   "name": "revenue-dashboard-pro",
-  "version": "1.0.0",
-  "description": "Unified revenue dashboard for solo founders",
+  "version": "1.1.0",
+  "description": "Track MRR and revenue across Stripe and Gumroad — built for indie hackers",
   "main": "dashboard.js",
-  "scripts": {
-    "test": "node dashboard.js"
+  "bin": {
+    "revenue-dashboard": "./dashboard.js"
   },
-  "keywords": ["revenue", "mrr", "stripe", "gumroad", "dashboard"],
+  "scripts": {
+    "start": "node dashboard.js",
+    "help": "node dashboard.js --help"
+  },
+  "keywords": ["revenue", "mrr", "stripe", "gumroad", "dashboard", "indie-hacker", "saas"],
   "author": "Knox Zero (Zero Syndicate)",
   "license": "MIT",
   "dependencies": {
-    "stripe": "^14.0.0",
     "axios": "^1.6.0"
+  },
+  "optionalDependencies": {
+    "stripe": "^14.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
   }
 }
